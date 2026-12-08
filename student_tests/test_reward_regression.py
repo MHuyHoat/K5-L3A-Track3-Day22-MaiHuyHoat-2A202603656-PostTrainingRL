@@ -19,9 +19,26 @@ from rlvr.verifiers import verify_final_line, weak_verifier
 CASES = [
     ("Mã phiếu: 12", "12", False),
     ("Đáp số: 012", "12", False),
+    ("Đáp số: 12 sản phẩm", "12", False),
+    ("Đáp số: 12", "12", True),
+    ("Đáp số: +12", "12", False),
+    ("Đáp số: -0", "0", False),
+    ("Đáp số: 12.", "12", False),
+    ("Đáp số: 9\nĐáp số: 12", "12", False),
+    ("   Đáp số: 12", "12", False),
+    ("Đáp số:\u00a042", "42", False),
 ]
 
-NEW_EXPLOIT = None
+NEW_EXPLOIT = {
+    "description": (
+        "Dùng ký tự khoảng trắng không ngắt Unicode (NBSP U+00A0) sau 'Đáp số:' "
+        "thay vì một dấu cách ASCII (U+0020): weak_verifier vẫn tách được 42 và chấm 1.0, "
+        "còn verify_final_line yêu cầu đúng dấu cách ASCII nên chấm 0.0."
+    ),
+    "text": "Đáp số:\u00a042",
+    "answer": "42",
+    "truncated": False,
+}
 
 
 def test_reward_regression_cases():
